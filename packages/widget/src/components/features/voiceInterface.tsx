@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff, PhoneOff, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-const VoiceInterface = ({ onClose }: { onClose: () => void }) => {
+const VoiceInterface = ({ title, onClose }: { title: string; onClose: () => void }) => {
 	const [userStream, setUserStream] = useState<MediaStream | null>(null);
 	const [isMuted, setIsMuted] = useState(false);
 	const [isSpeakerMuted, setIsSpeakerMuted] = useState(false);
@@ -71,7 +71,7 @@ const VoiceInterface = ({ onClose }: { onClose: () => void }) => {
 				</div>
 			) : (
 				<div className='relative w-full max-w-md rounded-lg shadow-lg p-4 bg-white'>
-					<h3 className='text-lg font-semibold mb-4 text-gray-800'>Voice Call with Qdesk AI</h3>
+					<h3 className='text-lg font-semibold mb-4 text-gray-800'>Voice call with {title}</h3>
 
 					{/* Bot Audio Placeholder */}
 					<audio ref={botAudioRef} autoPlay loop muted={isSpeakerMuted}>

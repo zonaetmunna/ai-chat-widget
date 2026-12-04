@@ -4,7 +4,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
-:root {
+/* The stylesheet is injected into the widget's shadow root, so variables hang off :host. */
+:host {
+  --widget-accent: #295bff;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -118,7 +120,7 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
+  :host {
+    @apply text-foreground;
   }
 }

@@ -1,0 +1,20 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "ai-chat-widget-worker",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-01",
+	"observability": { "enabled": true },
+	"ai": { "binding": "AI" },
+	// 20 chat requests per IP per minute. namespace_id is any number unique to your account.
+	"ratelimits": [
+		{
+			"name": "RATE_LIMITER",
+			"namespace_id": "1001",
+			"simple": { "limit": 20, "period": 60 }
+		}
+	],
+	"vars": {
+		"ALLOWED_ORIGINS": "http://localhost:5173",
+		"SYSTEM_PROMPT": "You are a friendly support assistant embedded on a website. Keep answers short and plain."
+	}
+}

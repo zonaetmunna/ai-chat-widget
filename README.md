@@ -1,54 +1,55 @@
-# React + TypeScript + Vite
+# ai-chat-widget
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A drop-in chat widget for any website, shipped as one `<script>` and a custom element, with a streaming AI backend on Cloudflare Workers.
 
-Currently, two official plugins are available:
+**Stack:** React 19, Tailwind CSS 4, shadcn/ui, Vite (library build), Web Components with Shadow DOM, Hono on Cloudflare Workers, Workers AI (Llama), pnpm workspaces.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Embed
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```html
+<script src="https://your-cdn.example.com/widget.js" defer></script>
+<ai-chat-widget
+  api-url="https://ai-chat-widget-worker.<your-subdomain>.workers.dev"
+  title="Support"
+  accent="#295BFF"
+></ai-chat-widget>
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+| Attribute | Required | What it does |
+| --- | --- | --- |
+| `api-url` | yes | Base URL of the worker. The widget posts to `{api-url}/chat`. |
+| `title` | no | Name shown in the chat header. Defaults to "AI assistant". |
+| `accent` | no | Any CSS color for the launcher, header and buttons. |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+The widget renders inside a Shadow DOM, so the host page's CSS does not leak in and the widget's Tailwind styles do not leak out.
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+## Layout
+
 ```
+packages/widget   React widget, custom element, Vite library build
+apps/worker       Hono app on Cloudflare Workers (POST /chat)
+docs/             architecture, features, how to run
+```
+
+## Run
+
+```sh
+pnpm install
+pnpm --filter worker dev    # http://localhost:8787
+pnpm --filter widget dev    # demo page on http://localhost:5173
+```
+
+Build and deploy:
+
+```sh
+pnpm --filter widget build  # packages/widget/dist/widget.js (iife) and widget.mjs (es)
+cd apps/worker && wrangler deploy
+```
+
+Worker settings (`ALLOWED_ORIGINS`, `SYSTEM_PROMPT`, rate limit) live in `apps/worker/wrangler.jsonc`.
+
+## Docs
+
+- [Architecture](docs/architecture.md)
+- [Features](docs/features.md)
+- [How to run](docs/how-to-run.md)

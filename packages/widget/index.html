@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI chat widget demo</title>
+  </head>
+  <body style="margin: 0; min-height: 100vh; background: #f3f4f6; font-family: system-ui, sans-serif">
+    <main style="max-width: 40rem; margin: 0 auto; padding: 3rem 1.5rem">
+      <h1>Demo page</h1>
+      <p>The widget lives in the bottom right corner. Start the worker with <code>pnpm --filter worker dev</code> first.</p>
+    </main>
+
+    <ai-chat-widget api-url="http://localhost:8787" title="Support" accent="#295BFF"></ai-chat-widget>
+    <script type="module" src="/src/element.tsx"></script>
+  </body>
+</html>
