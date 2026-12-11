@@ -11,15 +11,14 @@ A drop-in chat widget for any website, shipped as one `<script>` and a custom el
 <ai-chat-widget
   api-url="https://ai-chat-widget-worker.<your-subdomain>.workers.dev"
   title="Support"
-  accent="#295BFF"
-></ai-chat-widget>
+  accent="#295BFF"></ai-chat-widget>
 ```
 
-| Attribute | Required | What it does |
-| --- | --- | --- |
-| `api-url` | yes | Base URL of the worker. The widget posts to `{api-url}/chat`. |
-| `title` | no | Name shown in the chat header. Defaults to "AI assistant". |
-| `accent` | no | Any CSS color for the launcher, header and buttons. |
+| Attribute | Required | What it does                                                  |
+| --------- | -------- | ------------------------------------------------------------- |
+| `api-url` | yes      | Base URL of the worker. The widget posts to `{api-url}/chat`. |
+| `title`   | no       | Name shown in the chat header. Defaults to "AI assistant".    |
+| `accent`  | no       | Any CSS color for the launcher, header and buttons.           |
 
 The widget renders inside a Shadow DOM, so the host page's CSS does not leak in and the widget's Tailwind styles do not leak out.
 
@@ -56,7 +55,7 @@ Worker settings (`ALLOWED_ORIGINS`, `SYSTEM_PROMPT`, rate limit) live in `apps/w
 
 ## Versions
 
-| Version | Stack | Where |
-|---|---|---|
-| v1 | React + Vite widget with mock replies | tag `v1.0.0` |
-| v2 | Web Component (Shadow DOM) + Cloudflare Workers (Hono) streaming backend | branch `v2` (becomes `main`, tag `v2.0.0`) |
+| Version | Stack                                                                    | Where                                      |
+| ------- | ------------------------------------------------------------------------ | ------------------------------------------ |
+| v1      | React + Vite widget with mock replies                                    | tag `v1.0.0`                               |
+| v2      | Web Component (Shadow DOM) + Cloudflare Workers (Hono) streaming backend | branch `v2` (becomes `main`, tag `v2.0.0`) |

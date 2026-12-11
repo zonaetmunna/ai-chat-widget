@@ -61,9 +61,7 @@ const MessageList = ({ messages, isStreaming, error }: MessageListProps) => {
 					<Avatar className='h-6 w-6'>
 						<AvatarFallback>AI</AvatarFallback>
 					</Avatar>
-					<div className='bg-gray-200 text-gray-700 text-sm rounded-lg px-3 py-1 animate-pulse'>
-						Typing...
-					</div>
+					<div className='bg-gray-200 text-gray-700 text-sm rounded-lg px-3 py-1 animate-pulse'>Typing...</div>
 				</div>
 			)}
 			{error && <p className='mb-2 text-xs text-red-600'>{error}</p>}

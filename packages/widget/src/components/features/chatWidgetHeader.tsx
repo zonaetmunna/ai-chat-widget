@@ -9,12 +9,7 @@ interface ChatWidgetHeaderProps {
 	onClose: () => void;
 }
 
-const ChatWidgetHeader = ({
-	title,
-	isFullScreen,
-	toggleFullScreen,
-	onClose,
-}: ChatWidgetHeaderProps) => {
+const ChatWidgetHeader = ({ title, isFullScreen, toggleFullScreen, onClose }: ChatWidgetHeaderProps) => {
 	return (
 		<div className='flex items-center justify-between bg-(--widget-accent) p-4 rounded-t-xl text-white shadow-md'>
 			<div className='flex items-center gap-3'>

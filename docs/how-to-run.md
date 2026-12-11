@@ -28,10 +28,10 @@ Open http://localhost:5173, click the chat button, pick Chat, and send a message
 
 Worker vars live in `apps/worker/wrangler.jsonc`:
 
-| Var | Example | Purpose |
-| --- | --- | --- |
+| Var               | Example                                     | Purpose                                         |
+| ----------------- | ------------------------------------------- | ----------------------------------------------- |
 | `ALLOWED_ORIGINS` | `http://localhost:5173,https://example.com` | Comma-separated origins allowed to call `/chat` |
-| `SYSTEM_PROMPT` | `You are a friendly support assistant...` | Prepended to every conversation |
+| `SYSTEM_PROMPT`   | `You are a friendly support assistant...`   | Prepended to every conversation                 |
 
 The rate limit (`limit` and `period`) is in the `ratelimits` block of the same file. No secrets are needed: the AI binding uses your Cloudflare account.
 

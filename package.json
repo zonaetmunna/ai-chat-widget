@@ -1,12 +1,28 @@
 {
-  "name": "ai-chat-widget",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev:widget": "pnpm --filter widget dev",
-    "dev:worker": "pnpm --filter worker dev",
-    "build": "pnpm --filter widget build",
-    "deploy": "pnpm --filter worker deploy"
-  },
-  "packageManager": "pnpm@12.26.0"
+	"name": "ai-chat-widget",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "pnpm -r --parallel dev",
+		"dev:widget": "pnpm --filter widget dev",
+		"dev:worker": "pnpm --filter worker dev",
+		"build": "pnpm --filter widget build",
+		"lint": "eslint .",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"typecheck": "pnpm -r typecheck",
+		"test": "pnpm -r test",
+		"deploy": "pnpm --filter worker deploy"
+	},
+	"packageManager": "pnpm@12.26.0",
+	"devDependencies": {
+		"@eslint/js": "^9.39.5",
+		"eslint": "^9.39.5",
+		"eslint-plugin-react-hooks": "^5.2.0",
+		"eslint-plugin-react-refresh": "^0.5.8",
+		"globals": "^17.15.0",
+		"prettier": "^3.10.2",
+		"typescript": "~6.0.3",
+		"typescript-eslint": "^8.75.0"
+	}
 }

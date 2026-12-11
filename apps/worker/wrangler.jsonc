@@ -10,13 +10,13 @@
 		{
 			"name": "RATE_LIMITER",
 			"namespace_id": "1001",
-			"simple": { "limit": 20, "period": 60 }
-		}
+			"simple": { "limit": 20, "period": 60 },
+		},
 	],
 	"vars": {
 		"AI_PROVIDER": "workers-ai",
 		"ALLOWED_ORIGINS": "http://localhost:5173",
-		"SYSTEM_PROMPT": "You are a friendly support assistant embedded on a website. Keep answers short and plain."
+		"SYSTEM_PROMPT": "You are a friendly support assistant embedded on a website. Keep answers short and plain.",
 	},
 	"env": {
 		// `wrangler dev --env echo`: no AI binding, so no Cloudflare login. Replies echo the last message.
@@ -26,14 +26,14 @@
 				{
 					"name": "RATE_LIMITER",
 					"namespace_id": "1001",
-					"simple": { "limit": 20, "period": 60 }
-				}
+					"simple": { "limit": 20, "period": 60 },
+				},
 			],
 			"vars": {
 				"AI_PROVIDER": "echo",
 				"ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:4173",
-				"SYSTEM_PROMPT": "You are a friendly support assistant embedded on a website. Keep answers short and plain."
-			}
-		}
-	}
+				"SYSTEM_PROMPT": "You are a friendly support assistant embedded on a website. Keep answers short and plain.",
+			},
+		},
+	},
 }

@@ -6,8 +6,7 @@ import { Input } from '@/components/ui/input';
 
 const ChatInput = ({ onSend, disabled }: { onSend: (text: string) => void; disabled: boolean }) => {
 	const [value, setValue] = useState('');
-	const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition } =
-		useSpeechRecognition();
+	const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition } = useSpeechRecognition();
 
 	useEffect(() => {
 		if (transcript && !listening) setValue(transcript);
