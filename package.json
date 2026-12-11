@@ -7,5 +7,6 @@
     "dev:worker": "pnpm --filter worker dev",
     "build": "pnpm --filter widget build",
     "deploy": "pnpm --filter worker deploy"
-  }
+  },
+  "packageManager": "pnpm@12.26.0"
 }
