@@ -55,7 +55,7 @@ Worker settings (`AI_PROVIDER`, `ALLOWED_ORIGINS`, `SYSTEM_PROMPT`, rate limit) 
 
 ## Versions
 
-| Version | Stack                                                                    | Where                                      |
-| ------- | ------------------------------------------------------------------------ | ------------------------------------------ |
-| v1      | React + Vite widget with mock replies                                    | tag `v1.0.0`                               |
-| v2      | Web Component (Shadow DOM) + Cloudflare Workers (Hono) streaming backend | branch `v2` (becomes `main`, tag `v2.0.0`) |
+| Version | Stack                                                                    | Where                |
+| ------- | ------------------------------------------------------------------------ | -------------------- |
+| v1      | React + Vite widget with mock replies                                    | tag `v1.0.0`         |
+| v2      | Web Component (Shadow DOM) + Cloudflare Workers (Hono) streaming backend | `main`, tag `v2.0.0` |
