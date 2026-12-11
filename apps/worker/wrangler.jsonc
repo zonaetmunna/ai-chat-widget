@@ -31,7 +31,7 @@
 			],
 			"vars": {
 				"AI_PROVIDER": "echo",
-				"ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:4173",
+				"ALLOWED_ORIGINS": "http://localhost:5173",
 				"SYSTEM_PROMPT": "You are a friendly support assistant embedded on a website. Keep answers short and plain.",
 			},
 		},

@@ -34,7 +34,7 @@ docs/             architecture, features, how to run
 
 ```sh
 pnpm install
-pnpm --filter worker dev    # http://localhost:8787
+pnpm --filter worker dev    # http://localhost:8787, echo replies, no Cloudflare login
 pnpm --filter widget dev    # demo page on http://localhost:5173
 ```
 
@@ -42,10 +42,10 @@ Build and deploy:
 
 ```sh
 pnpm --filter widget build  # packages/widget/dist/widget.js (iife) and widget.mjs (es)
-cd apps/worker && wrangler deploy
+cd apps/worker && pnpm wrangler deploy
 ```
 
-Worker settings (`ALLOWED_ORIGINS`, `SYSTEM_PROMPT`, rate limit) live in `apps/worker/wrangler.jsonc`.
+Worker settings (`AI_PROVIDER`, `ALLOWED_ORIGINS`, `SYSTEM_PROMPT`, rate limit) live in `apps/worker/wrangler.jsonc`. Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`.
 
 ## Docs
 

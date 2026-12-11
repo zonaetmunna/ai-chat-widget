@@ -3,7 +3,7 @@
 Two packages in one pnpm workspace:
 
 - **widget** (`packages/widget`): a React app wrapped in a custom element. Vite builds it as a library, so one script tag registers `<ai-chat-widget>` on any page.
-- **worker** (`apps/worker`): a Hono app on Cloudflare Workers. It checks CORS and the per-IP rate limit, then streams a reply from Workers AI.
+- **worker** (`apps/worker`): a Hono app on Cloudflare Workers. It checks CORS and the per-IP rate limit, then streams a reply from Workers AI (or from the echo provider in local dev and tests).
 
 ## Folder map
 
@@ -15,7 +15,10 @@ packages/widget/
     element.tsx                      custom element: shadow root, injects CSS, mounts React
     index.css                        Tailwind + theme variables, scoped to :host
     hooks/useChat.ts                 message state, sends history, appends streamed tokens
-    lib/streamChat.ts                fetch POST /chat and parse the SSE stream
+    hooks/useUserMedia.ts            microphone/camera stream for the call views, stopped on unmount
+    lib/streamChat.ts                fetch POST {api-url}/chat and hand each token to a callback
+    lib/sse.ts                       turn the SSE body into tokens (split chunks, CRLF, bad lines)
+    lib/*.test.ts                    vitest tests for the two above
     lib/types.ts                     ChatMessage, ChatRole, WidgetConfig
     components/features/
       chatWidget.tsx                 picks launcher or open panel, owns the chat hook
@@ -29,12 +32,17 @@ packages/widget/
     components/ui/                   shadcn/ui primitives
 
 apps/worker/
-  wrangler.jsonc                     AI binding, rate limit binding, vars
+  wrangler.jsonc                     AI binding, rate limit binding, vars, `echo` env
+  .env.example                       optional local overrides for the vars
   src/
-    index.ts                         app setup: CORS, /health, mounts /chat
-    chat.ts                          POST /chat: validate body, call Workers AI, stream back
+    index.ts                         app setup: CORS, /health, mounts /chat, error handler
+    chat.ts                          POST /chat: validate body, stream the reply back
+    ai.ts                            picks the provider: Workers AI or echo
+    echo.ts                          echo provider: SSE stream of the last user message
     rate-limit.ts                    middleware using the RATE_LIMITER binding
+    types.ts                         ChatTurn
     env.d.ts                         Env type for the bindings
+  test/                              vitest tests that call the Hono app with a fake Env
 ```
 
 ## Request flow
@@ -59,7 +67,7 @@ sequenceDiagram
 1. The user types a message. `useChat` adds the user message and an empty assistant message, then calls `streamChat` with the last 20 turns.
 2. `streamChat` posts to `{api-url}/chat` and reads the body as a stream. Every `data:` line carries a `response` token.
 3. Each token is appended to the empty assistant message, so the reply grows on screen as it arrives.
-4. On the worker, `index.ts` runs CORS, `rate-limit.ts` checks the IP, and `chat.ts` validates the body with zod, adds the system prompt, and returns the Workers AI stream as is.
+4. On the worker, `index.ts` runs CORS, `rate-limit.ts` checks the IP, `chat.ts` validates the body with zod, and `ai.ts` adds the system prompt and returns the Workers AI stream as is. With `AI_PROVIDER=echo` it returns `echo.ts`'s stream instead, in the same format.
 
 ## Design decisions
 
@@ -69,4 +77,5 @@ sequenceDiagram
 - **Pass-through SSE.** Workers AI already returns server-sent events, so the worker does not re-encode tokens. Less code, and tokens reach the browser as soon as the model emits them.
 - **Workers AI instead of a paid API.** No API key to store, and the free tier covers a demo. The model is a constant in `chat.ts`.
 - **Rate Limiting binding instead of KV.** It is built for this job, has no write limits, and needs no cleanup. Limits are per Cloudflare location, which is fine for abuse protection.
+- **Echo provider.** Workers AI only runs on Cloudflare, so `wrangler dev` with the AI binding needs a login. The `echo` wrangler env drops the binding and replies with the user's last message in the same SSE format, so the whole widget-to-worker path can be run and tested offline.
 - **History is sent by the client.** The worker is stateless; it caps history at 20 messages and 4000 characters each.
