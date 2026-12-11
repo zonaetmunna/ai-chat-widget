@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { HTTPException } from 'hono/http-exception';
 import { chat } from './chat';
 import { rateLimit } from './rate-limit';
 
@@ -20,6 +21,8 @@ app.use('/chat', rateLimit);
 app.route('/chat', chat);
 
 app.onError((err, c) => {
+	// Hono raises these itself, e.g. 400 for a body that is not valid JSON.
+	if (err instanceof HTTPException) return err.getResponse();
 	console.error('chat failed', err);
 	return c.json({ error: 'internal error' }, 500);
 });
