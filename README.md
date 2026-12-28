@@ -2,6 +2,23 @@
 
 A drop-in chat widget for any website, shipped as one `<script>` and a custom element, with a streaming AI backend on Cloudflare Workers.
 
+## Purpose
+
+Small sites want an AI help chat without building one or paying for a SaaS widget. This project gives
+one `<script>` tag and one custom element that work on any site, plus a tiny backend that streams
+answers from a free Workers AI model.
+
+As a portfolio piece it shows a framework-free embed (Web Component + Shadow DOM, so styles never
+clash), a Vite library build, and a streaming Hono API on Cloudflare Workers with CORS and rate
+limiting.
+
+## Status
+
+v2 (tag `v2.0.0`). Chat with streaming replies works (echo mode locally, Workers AI after
+`wrangler login`). Voice and video views are UI only. Planned: stop button, saved history, Markdown,
+RAG, per-site config, CDN publish. Not deployed yet (needs a Cloudflare login). Details:
+[docs/features.md](docs/features.md).
+
 **Stack:** React 19, Tailwind CSS 4, shadcn/ui, Vite (library build), Web Components with Shadow DOM, Hono on Cloudflare Workers, Workers AI (Llama), pnpm workspaces.
 
 ## Embed
@@ -30,9 +47,17 @@ apps/worker       Hono app on Cloudflare Workers (POST /chat)
 docs/             architecture, features, how to run
 ```
 
+## Prerequisites
+
+- Node.js 20+
+- pnpm 12 (`packageManager` is `pnpm@12.26.0`; run `corepack enable`)
+- Only for real AI replies and deploy: a Cloudflare account (free plan) and `pnpm wrangler login`
+
 ## Run
 
 ```sh
+git clone https://github.com/zonaetmunna/ai-chat-widget.git
+cd ai-chat-widget
 pnpm install
 pnpm --filter worker dev    # http://localhost:8787, echo replies, no Cloudflare login
 pnpm --filter widget dev    # demo page on http://localhost:5173
@@ -46,6 +71,20 @@ cd apps/worker && pnpm wrangler deploy
 ```
 
 Worker settings (`AI_PROVIDER`, `ALLOWED_ORIGINS`, `SYSTEM_PROMPT`, rate limit) live in `apps/worker/wrangler.jsonc`. Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`.
+
+## Environment variables
+
+No secrets. The worker vars have defaults in `apps/worker/wrangler.jsonc`. To override them in
+`wrangler dev`, copy `apps/worker/.env.example` to `apps/worker/.env`.
+
+| Name              | Required | What it is                                                  | Example                                 |
+| ----------------- | -------- | ----------------------------------------------------------- | --------------------------------------- |
+| `AI_PROVIDER`     | no       | `workers-ai` (real model, needs the `AI` binding) or `echo` | `workers-ai`                            |
+| `ALLOWED_ORIGINS` | no       | Sites allowed to call the worker (CORS), comma separated    | `http://localhost:5173`                 |
+| `SYSTEM_PROMPT`   | no       | Instructions sent to the model before the chat              | `You are a friendly support assistant.` |
+
+Bindings (set in `wrangler.jsonc`, not env vars): `AI` (Workers AI) and `RATE_LIMITER` (20 requests
+per IP per minute).
 
 ## Docs
 
