@@ -70,11 +70,15 @@ Open http://localhost:15471, open the chat and send a message. This is how the b
 ## Build and deploy
 
 ```sh
-pnpm build                       # writes packages/widget/dist/widget.js and widget.mjs
-cd apps/worker && pnpm wrangler deploy
+pnpm deploy   # builds the widget, copies it into apps/worker/public, runs wrangler deploy
 ```
 
-Upload `widget.js` to any static host, add your site's origin to `ALLOWED_ORIGINS`, and redeploy the worker.
+The Worker serves the landing page and `widget.js` from `apps/worker/public` as static assets, next
+to the API. To embed on another site, add its origin to `ALLOWED_ORIGINS` and deploy again. The full
+production notes are in [deployment.md](deployment.md).
+
+To try the landing page locally with echo replies: `pnpm build:site`, then
+`pnpm --filter worker dev` and open http://localhost:8787.
 
 ## If something doesn't work
 

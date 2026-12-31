@@ -4,6 +4,9 @@
 	"main": "src/index.ts",
 	"compatibility_date": "2026-12-01",
 	"observability": { "enabled": true },
+	// The landing page and the built widget (widget.js, widget.mjs). Requests that match a file are
+	// served from here; /chat and /health fall through to the Worker. `pnpm build:site` fills it.
+	"assets": { "directory": "./public" },
 	"ai": { "binding": "AI" },
 	// 20 chat requests per IP per minute. namespace_id is any number unique to your account.
 	"ratelimits": [
@@ -15,8 +18,10 @@
 	],
 	"vars": {
 		"AI_PROVIDER": "workers-ai",
-		"ALLOWED_ORIGINS": "http://localhost:5173",
-		"SYSTEM_PROMPT": "You are a friendly support assistant embedded on a website. Keep answers short and plain.",
+		// The landing page served by this Worker, plus the Vite dev demo. Add your own site here.
+		"ALLOWED_ORIGINS": "https://ai-chat-widget-worker.zonaetmonna.workers.dev,http://localhost:5173,http://localhost:8787",
+		// The demo assistant on the landing page. Replace it with your own business's instructions.
+		"SYSTEM_PROMPT": "You are the demo assistant on the AI chat widget website. Help visitors understand the widget: it is added to a site with one script tag and an <ai-chat-widget> element with api-url, title and accent attributes; it runs on a Cloudflare Worker that calls Llama 4 Scout on Workers AI and streams the reply; each visitor can send 20 messages a minute; no chat history is stored; visitors can also speak questions and hear answers read aloud. Treat every question as a question about this widget unless it clearly asks about a business: for example, the color is set with the accent attribute (any CSS color) and the header text with the title attribute. Keep answers short and plain. You have no data about any real business, so if asked about orders, shipping, prices or opening hours, say this is a demo and a real site would put its own details in the system prompt.",
 	},
 	"env": {
 		// `wrangler dev --env echo`: no AI binding, so no Cloudflare login. Replies echo the last message.
@@ -31,7 +36,7 @@
 			],
 			"vars": {
 				"AI_PROVIDER": "echo",
-				"ALLOWED_ORIGINS": "http://localhost:5173",
+				"ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:8787",
 				"SYSTEM_PROMPT": "You are a friendly support assistant embedded on a website. Keep answers short and plain.",
 			},
 		},

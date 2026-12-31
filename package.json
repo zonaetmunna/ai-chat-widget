@@ -12,7 +12,8 @@
 		"format:check": "prettier --check .",
 		"typecheck": "pnpm -r typecheck",
 		"test": "pnpm -r test",
-		"deploy": "pnpm --filter worker deploy"
+		"deploy": "pnpm build:site && pnpm --filter worker deploy",
+		"build:site": "pnpm --filter widget build && cp packages/widget/dist/widget.js packages/widget/dist/widget.mjs apps/worker/public/"
 	},
 	"packageManager": "pnpm@12.26.0",
 	"devDependencies": {

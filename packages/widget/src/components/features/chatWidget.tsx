@@ -23,7 +23,7 @@ const ChatWidget = ({ apiUrl, title }: WidgetConfig) => {
 			className={`fixed z-50 rounded-xl bg-white shadow-lg flex flex-col transition-all duration-300 ${
 				isFullScreen
 					? 'inset-0 m-auto w-full max-w-lg h-[70vh] max-h-[70vh]'
-					: 'bottom-20 right-6 w-full max-w-sm h-[500px] max-h-[500px]'
+					: 'bottom-20 right-6 w-[calc(100vw-3rem)] max-w-sm h-[min(500px,calc(100dvh-7rem))]'
 			}`}>
 			<ChatWidgetHeader
 				title={title}

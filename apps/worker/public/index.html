@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>AI chat widget: a support chat for any website</title>
+		<meta
+			name="description"
+			content="Add an AI support chat to any website with one script tag. Answers stream from Llama 4 Scout on Cloudflare Workers AI." />
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23295BFF'/%3E%3Cpath d='M9 11h14v9H15l-4 3v-3H9z' fill='white'/%3E%3C/svg%3E" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+			rel="stylesheet" />
+		<style>
+			:root {
+				--paper: #edf0f6;
+				--panel: #ffffff;
+				--ink: #10183a;
+				--muted: #535c7c;
+				--line: #cdd3e4;
+				--accent: #295bff;
+				--code-bg: #10183a;
+				--code-ink: #dfe4f5;
+				--code-dim: #8891b5;
+				--code-attr: #9fb6ff;
+				--code-value: #ffd58a;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html {
+				-webkit-text-size-adjust: 100%;
+			}
+			body {
+				margin: 0;
+				background: var(--paper);
+				color: var(--ink);
+				font:
+					400 1.0625rem/1.6 'Instrument Sans',
+					system-ui,
+					sans-serif;
+			}
+			a {
+				color: inherit;
+				text-underline-offset: 0.2em;
+			}
+			:focus-visible {
+				outline: 3px solid var(--accent);
+				outline-offset: 3px;
+			}
+			.wrap {
+				width: min(72rem, 100% - 3rem);
+				margin-inline: auto;
+			}
+			header.top {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding-block: 1.5rem;
+			}
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 0.6rem;
+				font:
+					700 1.05rem/1 'Bricolage Grotesque',
+					sans-serif;
+				text-decoration: none;
+			}
+			.brand-mark {
+				width: 1.9rem;
+				height: 1.9rem;
+				border-radius: 0.6rem;
+				background: var(--accent);
+				display: grid;
+				place-items: center;
+				transition: background 0.25s;
+			}
+			.top a.repo {
+				font-weight: 500;
+				color: var(--muted);
+			}
+
+			/* Hero */
+			.hero {
+				display: grid;
+				grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+				gap: clamp(2rem, 5vw, 4.5rem);
+				align-items: start;
+				padding-block: clamp(2.5rem, 7vw, 5.5rem) 4rem;
+			}
+			h1 {
+				font:
+					800 clamp(2.6rem, 6.2vw, 4.75rem) / 0.98 'Bricolage Grotesque',
+					sans-serif;
+				letter-spacing: -0.035em;
+				margin: 0 0 1.5rem;
+				max-width: 12ch;
+			}
+			.lede {
+				font-size: 1.2rem;
+				color: var(--muted);
+				max-width: 34rem;
+				margin: 0 0 2rem;
+			}
+			.try {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.75rem;
+				padding: 0.85rem 1.25rem;
+				border-radius: 999px;
+				border: 0;
+				background: var(--ink);
+				color: #fff;
+				font:
+					600 1rem/1 'Instrument Sans',
+					sans-serif;
+				cursor: pointer;
+			}
+			.try .dot {
+				width: 0.6rem;
+				height: 0.6rem;
+				border-radius: 50%;
+				background: var(--accent);
+				box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
+				transition: background 0.25s;
+			}
+			.try-note {
+				display: block;
+				margin-top: 0.85rem;
+				font-size: 0.95rem;
+				color: var(--muted);
+			}
+
+			/* Snippet + controls */
+			.builder {
+				background: var(--panel);
+				border: 1px solid var(--line);
+				border-radius: 1.25rem;
+				overflow: hidden;
+			}
+			.controls {
+				padding: 1.5rem;
+				display: grid;
+				gap: 1.25rem;
+			}
+			.controls h2 {
+				font:
+					700 1.25rem/1.2 'Bricolage Grotesque',
+					sans-serif;
+				margin: 0;
+			}
+			.controls p {
+				margin: -0.75rem 0 0;
+				color: var(--muted);
+				font-size: 0.95rem;
+			}
+			label.field {
+				display: grid;
+				gap: 0.4rem;
+				font-weight: 600;
+				font-size: 0.95rem;
+			}
+			input[type='text'] {
+				font: inherit;
+				font-weight: 400;
+				padding: 0.65rem 0.8rem;
+				border: 1px solid var(--line);
+				border-radius: 0.6rem;
+				background: var(--paper);
+				color: var(--ink);
+			}
+			fieldset {
+				border: 0;
+				padding: 0;
+				margin: 0;
+			}
+			legend {
+				font-weight: 600;
+				font-size: 0.95rem;
+				margin-bottom: 0.5rem;
+			}
+			.swatches {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.6rem;
+			}
+			.swatches input {
+				position: absolute;
+				opacity: 0;
+				pointer-events: none;
+			}
+			.swatches label {
+				width: 2.4rem;
+				height: 2.4rem;
+				border-radius: 50%;
+				background: var(--c);
+				cursor: pointer;
+				border: 3px solid var(--panel);
+				box-shadow: 0 0 0 1px var(--line);
+				transition: box-shadow 0.15s;
+			}
+			.swatches input:checked + label {
+				box-shadow: 0 0 0 2px var(--ink);
+			}
+			.swatches input:focus-visible + label {
+				outline: 3px solid var(--accent);
+				outline-offset: 3px;
+			}
+			.sr {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip: rect(0 0 0 0);
+				white-space: nowrap;
+			}
+			.code {
+				position: relative;
+				background: var(--code-bg);
+				color: var(--code-ink);
+				padding: 1.5rem 1.5rem 1.25rem;
+			}
+			pre {
+				margin: 0;
+				font:
+					400 0.84rem/1.75 'JetBrains Mono',
+					ui-monospace,
+					monospace;
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+			}
+			.t {
+				color: var(--code-dim);
+			}
+			.a {
+				color: var(--code-attr);
+			}
+			.v {
+				color: var(--code-value);
+				border-radius: 0.2rem;
+			}
+			.v.changed {
+				animation: flash 0.9s ease-out;
+			}
+			@keyframes flash {
+				from {
+					background: color-mix(in srgb, var(--code-value) 35%, transparent);
+				}
+				to {
+					background: transparent;
+				}
+			}
+			.copy {
+				margin-top: 1rem;
+				font:
+					600 0.9rem/1 'Instrument Sans',
+					sans-serif;
+				padding: 0.6rem 1rem;
+				border-radius: 0.55rem;
+				border: 1px solid #39436d;
+				background: transparent;
+				color: #fff;
+				cursor: pointer;
+			}
+			.copy:hover {
+				background: #1d2752;
+			}
+
+			/* Flow */
+			section.flow {
+				border-top: 1px solid var(--line);
+				padding-block: 4rem;
+			}
+			section h2.section {
+				font:
+					700 clamp(1.6rem, 3vw, 2.2rem) / 1.1 'Bricolage Grotesque',
+					sans-serif;
+				letter-spacing: -0.02em;
+				margin: 0 0 2rem;
+				max-width: 24ch;
+			}
+			ol.steps {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+				display: grid;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 1.5rem;
+				counter-reset: step;
+			}
+			ol.steps li {
+				counter-increment: step;
+				border-top: 3px solid var(--ink);
+				padding-top: 1rem;
+			}
+			ol.steps li::before {
+				content: counter(step);
+				font:
+					800 2rem/1 'Bricolage Grotesque',
+					sans-serif;
+				color: var(--accent);
+				display: block;
+				margin-bottom: 0.6rem;
+				transition: color 0.25s;
+			}
+			ol.steps h3 {
+				font:
+					700 1.1rem/1.25 'Bricolage Grotesque',
+					sans-serif;
+				margin: 0 0 0.4rem;
+			}
+			ol.steps p {
+				margin: 0;
+				color: var(--muted);
+				font-size: 0.98rem;
+			}
+
+			/* Notes */
+			section.notes {
+				border-top: 1px solid var(--line);
+				padding-block: 4rem;
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+				gap: 2rem;
+			}
+			dl {
+				margin: 0;
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+				gap: 1.75rem 2rem;
+			}
+			dt {
+				font-weight: 600;
+				margin-bottom: 0.3rem;
+			}
+			dd {
+				margin: 0;
+				color: var(--muted);
+				font-size: 0.98rem;
+			}
+			code.inline {
+				font:
+					500 0.88em 'JetBrains Mono',
+					monospace;
+				background: #dde2ef;
+				padding: 0.1em 0.35em;
+				border-radius: 0.3em;
+				color: var(--ink);
+			}
+			footer {
+				border-top: 1px solid var(--line);
+				padding-block: 2rem 7rem;
+				color: var(--muted);
+				font-size: 0.95rem;
+			}
+
+			@media (max-width: 860px) {
+				.hero,
+				section.notes {
+					grid-template-columns: 1fr;
+				}
+				ol.steps {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+			@media (max-width: 520px) {
+				ol.steps,
+				dl {
+					grid-template-columns: 1fr;
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				* {
+					transition: none !important;
+					animation: none !important;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="wrap">
+			<header class="top">
+				<a class="brand" href="/">
+					<span class="brand-mark" aria-hidden="true">
+						<svg width="16" height="16" viewBox="0 0 16 16"><path d="M1 2h14v9H7l-4 3v-3H1z" fill="#fff" /></svg>
+					</span>
+					AI chat widget
+				</a>
+				<a class="repo" href="https://github.com/zonaetmunna/ai-chat-widget">Source on GitHub</a>
+			</header>
+
+			<main>
+				<section class="hero">
+					<div>
+						<h1>A support chat for any website, in one script tag.</h1>
+						<p class="lede">
+							Drop the widget on a page and visitors can ask questions in plain language. Answers stream back word by
+							word from Llama 4 Scout running on Cloudflare Workers AI.
+						</p>
+						<button class="try" type="button" id="try">
+							<span class="dot" aria-hidden="true"></span>
+							Open the chat on this page
+						</button>
+						<span class="try-note">It is the real widget, live in the bottom right corner.</span>
+					</div>
+
+					<div class="builder">
+						<form class="controls" id="controls" onsubmit="return false;">
+							<h2>Make it yours</h2>
+							<p>Changes apply to the chat on this page and to the code below.</p>
+							<label class="field">
+								Chat title
+								<input type="text" id="title" value="Support" maxlength="40" autocomplete="off" />
+							</label>
+							<fieldset>
+								<legend>Accent color</legend>
+								<div class="swatches" id="swatches"></div>
+							</fieldset>
+						</form>
+						<div class="code">
+							<pre id="snippet" aria-label="Embed code"></pre>
+							<button class="copy" type="button" id="copy">Copy code</button>
+							<span class="sr" role="status" id="copy-status"></span>
+						</div>
+					</div>
+				</section>
+
+				<section class="flow" aria-labelledby="flow-title">
+					<h2 class="section" id="flow-title">What happens when a visitor sends a message</h2>
+					<ol class="steps">
+						<li>
+							<h3>The widget loads</h3>
+							<p>
+								One script defines a custom element. It renders in a shadow root, so your site's CSS and the widget's
+								never clash.
+							</p>
+						</li>
+						<li>
+							<h3>The message goes to the Worker</h3>
+							<p>
+								The widget posts the conversation to <code class="inline">/chat</code>. The Worker checks the site is
+								allowed and the visitor is under the rate limit.
+							</p>
+						</li>
+						<li>
+							<h3>Workers AI writes the answer</h3>
+							<p>Your system prompt and the chat go to Llama 4 Scout on Cloudflare's network, close to the visitor.</p>
+						</li>
+						<li>
+							<h3>The reply streams back</h3>
+							<p>
+								Text arrives as server-sent events and appears as it is written. Nothing is stored after the reply ends.
+							</p>
+						</li>
+					</ol>
+				</section>
+
+				<section class="notes" aria-labelledby="notes-title">
+					<h2 class="section" id="notes-title">Before you add it to your site</h2>
+					<dl>
+						<div>
+							<dt>Allow your domain</dt>
+							<dd>
+								The Worker only answers sites listed in <code class="inline">ALLOWED_ORIGINS</code>. Deploy your own
+								copy and add your domain there.
+							</dd>
+						</div>
+						<div>
+							<dt>Fair use built in</dt>
+							<dd>Each visitor can send 20 messages a minute. After that the widget asks them to wait a minute.</dd>
+						</div>
+						<div>
+							<dt>No chat history kept</dt>
+							<dd>The conversation lives in the visitor's tab. The Worker has no database and logs no message text.</dd>
+						</div>
+						<div>
+							<dt>Voice when the browser supports it</dt>
+							<dd>
+								Visitors can speak their question and have answers read aloud, using the browser's own speech features.
+							</dd>
+						</div>
+					</dl>
+				</section>
+			</main>
+
+			<footer>
+				Runs on Cloudflare Workers with Workers AI. Built with React, Hono and TypeScript.
+				<a href="https://github.com/zonaetmunna/ai-chat-widget">Read the code</a>.
+			</footer>
+		</div>
+
+		<script>
+			(function () {
+				var origin = location.origin;
+				var colors = [
+					['#295BFF', 'Cobalt'],
+					['#0F8A6B', 'Pine'],
+					['#C2410C', 'Rust'],
+					['#7C3AED', 'Violet'],
+					['#10183A', 'Navy'],
+				];
+				var state = { title: 'Support', accent: colors[0][0] };
+
+				var widget = document.createElement('ai-chat-widget');
+				widget.setAttribute('api-url', origin);
+				document.body.appendChild(widget);
+
+				var swatches = document.getElementById('swatches');
+				colors.forEach(function (c, i) {
+					var id = 'accent-' + i;
+					var input = document.createElement('input');
+					input.type = 'radio';
+					input.name = 'accent';
+					input.id = id;
+					input.value = c[0];
+					input.checked = i === 0;
+					var label = document.createElement('label');
+					label.htmlFor = id;
+					label.style.setProperty('--c', c[0]);
+					label.innerHTML = '<span class="sr">' + c[1] + '</span>';
+					swatches.append(input, label);
+				});
+
+				function esc(s) {
+					return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+				}
+				function code(title, accent) {
+					return (
+						'<script src="' +
+						origin +
+						'/widget.js" defer></' +
+						'script>\n' +
+						'<ai-chat-widget\n' +
+						'  api-url="' +
+						origin +
+						'"\n' +
+						'  title="' +
+						title +
+						'"\n' +
+						'  accent="' +
+						accent +
+						'"></ai-chat-widget>'
+					);
+				}
+				function render(changed) {
+					var t = state.title.trim() || 'Support';
+					widget.setAttribute('title', t);
+					widget.setAttribute('accent', state.accent);
+					document.documentElement.style.setProperty('--accent', state.accent);
+					var v = function (key, value) {
+						return '"<span class="v' + (changed === key ? ' changed' : '') + '">' + esc(value) + '</span>"';
+					};
+					document.getElementById('snippet').innerHTML =
+						'<span class="t">&lt;script</span> <span class="a">src</span>=' +
+						v('', origin + '/widget.js') +
+						' <span class="a">defer</span><span class="t">&gt;&lt;/script&gt;</span>\n' +
+						'<span class="t">&lt;ai-chat-widget</span>\n' +
+						'  <span class="a">api-url</span>=' +
+						v('', origin) +
+						'\n' +
+						'  <span class="a">title</span>=' +
+						v('title', t) +
+						'\n' +
+						'  <span class="a">accent</span>=' +
+						v('accent', state.accent) +
+						'<span class="t">&gt;&lt;/ai-chat-widget&gt;</span>';
+					state.code = code(t, state.accent);
+				}
+
+				document.getElementById('title').addEventListener('input', function (e) {
+					state.title = e.target.value;
+					render('title');
+				});
+				swatches.addEventListener('change', function (e) {
+					state.accent = e.target.value;
+					render('accent');
+				});
+				document.getElementById('copy').addEventListener('click', function () {
+					var status = document.getElementById('copy-status');
+					var btn = this;
+					navigator.clipboard.writeText(state.code).then(
+						function () {
+							btn.textContent = 'Copied';
+							status.textContent = 'Embed code copied';
+							setTimeout(function () {
+								btn.textContent = 'Copy code';
+							}, 1800);
+						},
+						function () {
+							status.textContent = 'Copy failed. Select the code and copy it by hand.';
+						},
+					);
+				});
+				document.getElementById('try').addEventListener('click', function () {
+					var root = widget.shadowRoot;
+					var launcher = root && root.querySelector('[aria-label="Open chat"]');
+					if (!launcher) return;
+					launcher.click();
+					// The launcher opens a menu (chat, voice, video); pick chat once it renders.
+					setTimeout(function () {
+						var chat = Array.prototype.find.call(root.querySelectorAll('button'), function (b) {
+							return b.textContent.trim() === 'Chat';
+						});
+						if (chat) chat.click();
+					}, 50);
+				});
+
+				render();
+			})();
+		</script>
+		<script src="/widget.js" defer></script>
+	</body>
+</html>

@@ -2,6 +2,8 @@
 
 A drop-in chat widget for any website, shipped as one `<script>` and a custom element, with a streaming AI backend on Cloudflare Workers.
 
+**Live demo:** https://ai-chat-widget-worker.zonaetmonna.workers.dev (Cloudflare Workers + Workers AI, see [docs/deployment.md](docs/deployment.md))
+
 ## Purpose
 
 Small sites want an AI help chat without building one or paying for a SaaS widget. This project gives
@@ -16,7 +18,8 @@ limiting.
 
 v2 (tag `v2.0.0`). Chat with streaming replies works (echo mode locally, Workers AI after
 `wrangler login`). Voice and video views are UI only. Planned: stop button, saved history, Markdown,
-RAG, per-site config, CDN publish. Not deployed yet (needs a Cloudflare login). Details:
+RAG, per-site config. Deployed on Cloudflare: one Worker serves the landing page, `widget.js` and
+the chat API. Details:
 [docs/features.md](docs/features.md).
 
 **Stack:** React 19, Tailwind CSS 4, shadcn/ui, Vite (library build), Web Components with Shadow DOM, Hono on Cloudflare Workers, Workers AI (Llama), pnpm workspaces.
@@ -24,9 +27,9 @@ RAG, per-site config, CDN publish. Not deployed yet (needs a Cloudflare login). 
 ## Embed
 
 ```html
-<script src="https://your-cdn.example.com/widget.js" defer></script>
+<script src="https://ai-chat-widget-worker.zonaetmonna.workers.dev/widget.js" defer></script>
 <ai-chat-widget
-  api-url="https://ai-chat-widget-worker.<your-subdomain>.workers.dev"
+  api-url="https://ai-chat-widget-worker.zonaetmonna.workers.dev"
   title="Support"
   accent="#295BFF"></ai-chat-widget>
 ```
@@ -37,13 +40,16 @@ RAG, per-site config, CDN publish. Not deployed yet (needs a Cloudflare login). 
 | `title`   | no       | Name shown in the chat header. Defaults to "AI assistant".    |
 | `accent`  | no       | Any CSS color for the launcher, header and buttons.           |
 
+The hosted Worker only answers origins listed in `ALLOWED_ORIGINS`, so to use it on your own site,
+deploy your own copy and add your domain there.
+
 The widget renders inside a Shadow DOM, so the host page's CSS does not leak in and the widget's Tailwind styles do not leak out.
 
 ## Layout
 
 ```
 packages/widget   React widget, custom element, Vite library build
-apps/worker       Hono app on Cloudflare Workers (POST /chat)
+apps/worker       Hono app on Cloudflare Workers (POST /chat); public/ is the landing page
 docs/             architecture, features, how to run
 ```
 
@@ -66,9 +72,11 @@ pnpm --filter widget dev    # demo page on http://localhost:5173
 Build and deploy:
 
 ```sh
-pnpm --filter widget build  # packages/widget/dist/widget.js (iife) and widget.mjs (es)
-cd apps/worker && pnpm wrangler deploy
+pnpm build:site   # builds widget.js (iife) and widget.mjs (es), copies them into apps/worker/public
+pnpm deploy       # build:site, then wrangler deploy (needs `pnpm wrangler login` once)
 ```
+
+Where it runs, rollback, logs and free limits: [docs/deployment.md](docs/deployment.md).
 
 Worker settings (`AI_PROVIDER`, `ALLOWED_ORIGINS`, `SYSTEM_PROMPT`, rate limit) live in `apps/worker/wrangler.jsonc`. Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`.
 
@@ -91,6 +99,7 @@ per IP per minute).
 - [Architecture](docs/architecture.md)
 - [Features](docs/features.md)
 - [How to run](docs/how-to-run.md)
+- [Deployment](docs/deployment.md)
 
 ## Versions
 
